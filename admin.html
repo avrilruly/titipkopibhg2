@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Admin — Titip Kopi.BHG</title>
+<style>
+  :root {
+    --primary: #243152;
+    --primary-dark: #161E36;
+    --primary-pale: #EEF1F8;
+    --cream: #F5FAFF;
+    --border: #DCE2EE;
+    --dark: #1A2236;
+    --gray: #6B7280;
+    --accent: #C0392B;
+    --accent-pale: #FDECEA;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background: #EAEEF7;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: var(--dark);
+  }
+  .card {
+    background: white;
+    border-radius: 24px;
+    padding: 32px 24px;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 8px 32px rgba(36,49,82,0.15);
+  }
+  .logo-text {
+    text-align: center;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--primary);
+    margin-bottom: 4px;
+    letter-spacing: -0.3px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 13px;
+    color: var(--gray);
+    margin-bottom: 28px;
+  }
+  .field-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--dark);
+    margin-bottom: 8px;
+    display: block;
+  }
+  input[type="password"] {
+    width: 100%;
+    padding: 14px 16px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    font-size: 15px;
+    font-family: inherit;
+    margin-bottom: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  input[type="password"]:focus { border-color: var(--primary); }
+  .btn {
+    width: 100%;
+    padding: 15px;
+    border-radius: 14px;
+    border: none;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: transform 0.1s, opacity 0.2s;
+  }
+  .btn:active { transform: scale(0.98); }
+  .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: white; }
+  .error-msg {
+    background: var(--accent-pale);
+    color: var(--accent);
+    border: 1.5px solid #F5C6CE;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 14px;
+    display: none;
+  }
+
+  /* Dashboard (after login) */
+  #dashboard { display: none; }
+  .status-banner {
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    margin-bottom: 20px;
+  }
+  .status-banner.open { background: var(--primary-pale); border: 2px solid #C7CEE0; }
+  .status-banner.closed { background: var(--accent-pale); border: 2px solid #F5C6CE; }
+  .status-emoji { font-size: 40px; margin-bottom: 8px; }
+  .status-label { font-size: 18px; font-weight: 900; }
+  .status-banner.open .status-label { color: var(--primary); }
+  .status-banner.closed .status-label { color: var(--accent); }
+  .status-updated { font-size: 12px; color: var(--gray); margin-top: 6px; }
+
+  .toggle-row { display: flex; gap: 10px; margin-bottom: 16px; }
+  .btn-open { background: var(--primary); color: white; flex: 1; }
+  .btn-close { background: white; color: var(--accent); border: 1.5px solid #F5C6CE; flex: 1; }
+
+  .field-group { margin-bottom: 16px; }
+  textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border);
+    font-size: 13px;
+    font-family: inherit;
+    resize: vertical;
+    min-height: 60px;
+    outline: none;
+  }
+  textarea:focus { border-color: var(--primary); }
+  .save-msg-row { display: flex; align-items: center; gap: 8px; margin-top: 10px; min-height: 20px; }
+  .save-msg { font-size: 12.5px; font-weight: 700; }
+  .save-msg.success { color: var(--primary); }
+  .save-msg.error { color: var(--accent); }
+
+  .logout-link {
+    text-align: center;
+    margin-top: 18px;
+    font-size: 12.5px;
+    color: var(--gray);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .spinner {
+    display: inline-block;
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-top-color: white;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo-text">☕ Titip Kopi.BHG</div>
+  <div class="subtitle">Panel Admin — Kontrol Buka/Tutup Toko</div>
+
+  <!-- LOGIN FORM -->
+  <div id="loginForm">
+    <div class="error-msg" id="loginError"></div>
+    <label class="field-label" for="passwordInput">Password Admin</label>
+    <input type="password" id="passwordInput" placeholder="Masukkan password" autocomplete="current-password" />
+    <button class="btn btn-primary" id="loginBtn" onclick="doLogin()">Masuk</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard">
+    <div class="status-banner" id="statusBanner">
+      <div class="status-emoji" id="statusEmoji">☕</div>
+      <div class="status-label" id="statusLabel">Memuat...</div>
+      <div class="status-updated" id="statusUpdated"></div>
+    </div>
+
+    <div class="toggle-row">
+      <button class="btn btn-open" id="openBtn" onclick="setStoreStatus(true)">✅ Buka Toko</button>
+      <button class="btn btn-close" id="closeBtn" onclick="setStoreStatus(false)">🚫 Tutup Toko</button>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label" for="messageInput">Pesan tambahan (opsional)</label>
+      <textarea id="messageInput" placeholder="Contoh: Tutup sementara, admin lagi istirahat. Buka lagi jam 14.00 ya!"></textarea>
+    </div>
+    <button class="btn btn-primary" id="saveMsgBtn" onclick="saveMessageOnly()">Simpan Pesan</button>
+    <div class="save-msg-row"><span class="save-msg" id="saveMsg"></span></div>
+
+    <div class="logout-link" onclick="doLogout()">Keluar</div>
+  </div>
+</div>
+
+<script>
+const API_BASE = ''; // same-origin
+// ⚠️ Kunci ini ikut ter-publish ke siapa pun yang lihat source halaman ini — lihat catatan
+// keamanan yang diberikan bareng perubahan ini. Ganti dengan API_KEY yang kamu generate sendiri.
+const API_KEY = "9385963214f50e8c0fee07e005bf492d4c1f6e35ca13d1b45fd19248b34fb03c";
+
+function getStoredPassword() {
+  return sessionStorage.getItem('titipkopibhg_admin_pwd') || '';
+}
+function setStoredPassword(pwd) {
+  sessionStorage.setItem('titipkopibhg_admin_pwd', pwd);
+}
+function clearStoredPassword() {
+  sessionStorage.removeItem('titipkopibhg_admin_pwd');
+}
+
+async function doLogin() {
+  const pwd = document.getElementById('passwordInput').value.trim();
+  const errEl = document.getElementById('loginError');
+  const btn = document.getElementById('loginBtn');
+  errEl.style.display = 'none';
+  if (!pwd) { errEl.textContent = 'Password wajib diisi'; errEl.style.display = 'block'; return; }
+
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span> Memeriksa...';
+  try {
+    const r = await fetch(`${API_BASE}/api/admin/login`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': API_KEY },
+      body: JSON.stringify({ password: pwd })
+    });
+    let data;
+    let rawText = '';
+    try {
+      rawText = await r.text();
+      data = JSON.parse(rawText);
+    } catch (parseErr) {
+      errEl.textContent = `⚠️ Server merespons tapi bukan format yang diharapkan. Status: ${r.status}. Detail: ${rawText.slice(0, 200)}`;
+      errEl.style.display = 'block';
+      return;
+    }
+    if (r.ok && data.ok) {
+      setStoredPassword(pwd);
+      showDashboard();
+    } else {
+      errEl.textContent = `${data.error || 'Password salah'} (Status: ${r.status})`;
+      errEl.style.display = 'block';
+    }
+  } catch (e) {
+    errEl.textContent = `⚠️ Gagal terhubung ke server. Detail teknis: ${e.message || e}`;
+    errEl.style.display = 'block';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Masuk';
+  }
+}
+
+function doLogout() {
+  clearStoredPassword();
+  document.getElementById('dashboard').style.display = 'none';
+  document.getElementById('loginForm').style.display = 'block';
+  document.getElementById('passwordInput').value = '';
+}
+
+async function showDashboard() {
+  document.getElementById('loginForm').style.display = 'none';
+  document.getElementById('dashboard').style.display = 'block';
+  await refreshStatus();
+}
+
+async function refreshStatus() {
+  try {
+    const r = await fetch(`${API_BASE}/api/status`, { headers: { 'x-api-key': API_KEY } });
+    const data = await r.json();
+    renderStatus(data);
+    document.getElementById('messageInput').value = data.message || '';
+  } catch (e) {
+    document.getElementById('statusLabel').textContent = 'Gagal memuat status';
+  }
+}
+
+function renderStatus(data) {
+  const banner = document.getElementById('statusBanner');
+  const emoji = document.getElementById('statusEmoji');
+  const label = document.getElementById('statusLabel');
+  const updated = document.getElementById('statusUpdated');
+
+  if (data.isOpen) {
+    banner.className = 'status-banner open';
+    emoji.textContent = '✅';
+    label.textContent = 'Toko sedang BUKA';
+  } else {
+    banner.className = 'status-banner closed';
+    emoji.textContent = '🚫';
+    label.textContent = 'Toko sedang TUTUP';
+  }
+  if (data.updatedAt) {
+    const d = new Date(data.updatedAt);
+    updated.textContent = 'Terakhir diubah: ' + d.toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
+  } else {
+    updated.textContent = '';
+  }
+}
+
+async function setStoreStatus(isOpen) {
+  const pwd = getStoredPassword();
+  const openBtn = document.getElementById('openBtn');
+  const closeBtn = document.getElementById('closeBtn');
+  openBtn.disabled = true; closeBtn.disabled = true;
+  const targetBtn = isOpen ? openBtn : closeBtn;
+  targetBtn.innerHTML = '<span class="spinner"></span>';
+
+  try {
+    const message = document.getElementById('messageInput').value.trim();
+    const r = await fetch(`${API_BASE}/api/admin/toggle-store`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': API_KEY },
+      body: JSON.stringify({ password: pwd, isOpen, message })
+    });
+    const data = await r.json();
+    if (r.ok && data.ok) {
+      renderStatus(data);
+      showSaveMsg('✅ Status berhasil diubah', 'success');
+    } else if (r.status === 401) {
+      showSaveMsg('⚠️ Sesi habis, silakan masuk lagi', 'error');
+      setTimeout(doLogout, 1500);
+    } else {
+      showSaveMsg('⚠️ ' + (data.error || 'Gagal menyimpan'), 'error');
+    }
+  } catch (e) {
+    showSaveMsg('⚠️ Gagal terhubung ke server', 'error');
+  } finally {
+    openBtn.disabled = false; closeBtn.disabled = false;
+    openBtn.textContent = '✅ Buka Toko';
+    closeBtn.textContent = '🚫 Tutup Toko';
+  }
+}
+
+async function saveMessageOnly() {
+  const pwd = getStoredPassword();
+  const banner = document.getElementById('statusBanner');
+  const isCurrentlyOpen = banner.classList.contains('open');
+  const btn = document.getElementById('saveMsgBtn');
+  btn.disabled = true;
+  const message = document.getElementById('messageInput').value.trim();
+  try {
+    const r = await fetch(`${API_BASE}/api/admin/toggle-store`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json', 'x-api-key': API_KEY },
+      body: JSON.stringify({ password: pwd, isOpen: isCurrentlyOpen, message })
+    });
+    const data = await r.json();
+    if (r.ok && data.ok) {
+      renderStatus(data);
+      showSaveMsg('✅ Pesan berhasil disimpan', 'success');
+    } else {
+      showSaveMsg('⚠️ ' + (data.error || 'Gagal menyimpan'), 'error');
+    }
+  } catch (e) {
+    showSaveMsg('⚠️ Gagal terhubung ke server', 'error');
+  } finally {
+    btn.disabled = false;
+  }
+}
+
+function showSaveMsg(text, type) {
+  const el = document.getElementById('saveMsg');
+  el.textContent = text;
+  el.className = 'save-msg ' + type;
+  setTimeout(() => { el.textContent = ''; }, 3000);
+}
+
+// Auto-login kalau password masih tersimpan di sessionStorage (belum refresh tab)
+window.addEventListener('DOMContentLoaded', () => {
+  const pwd = getStoredPassword();
+  if (pwd) {
+    showDashboard();
+  }
+});
+
+// Enter key submits login
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('passwordInput').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') doLogin();
+  });
+});
+</script>
+</body>
+</html>

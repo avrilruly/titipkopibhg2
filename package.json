@@ -1,0 +1,12 @@
+{
+  "name": "titipkopibhg",
+  "version": "1.0.0",
+  "main": "api/index.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "@upstash/redis": "^1.34.3"
+  }
+}
